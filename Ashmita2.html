@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Ashmita ❤️</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+    color: white;
+    background: url('https://image2url.com/r2/default/images/1774729786234-0f2bc7eb-09cd-4f39-a161-aef2b1454208.jpg') no-repeat center/cover;
+background-attachment: fixed;
+    text-align: center;
+}
+
+/* Sections */
+.section {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Stars */
+.star {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+}
+
+/* Typewriter */
+#typewriter {
+    font-size: 2.5em;
+    border-right: 3px solid white;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* Image */
+img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    margin-top: 20px;
+    border: 3px solid white;
+}
+
+/* Button */
+button {
+    margin-top: 15px;
+    padding: 12px 25px;
+    border: none;
+    background: #ff4d6d;
+    color: white;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff1e4d;
+}
+
+/* Message */
+#message {
+    display: none;
+    margin-top: 20px;
+}
+
+/* Floating hearts */
+.heartFloat {
+    position: absolute;
+    bottom: -10px;
+    color: #ff4d6d;
+    animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+    to {
+        transform: translateY(-100vh);
+        opacity: 0;
+    }
+}
+
+/* Shayari */
+.shayari {
+    background: rgba(255,255,255,0.2);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+/* YES/NO */
+.yes { background: #28a745; }
+.no {
+    position: absolute;
+}
+
+/* Celebration */
+#celebration {
+    display: none;
+}
+
+/* Fireworks */
+.firework {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: yellow;
+    border-radius: 50%;
+    animation: boom 1s ease-out;
+}
+
+@keyframes boom {
+    to {
+        transform: translate(var(--x), var(--y));
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- SECTION 1 -->
+<div class="section">
+    <h2>For My Love 💕</h2>
+    <h1 id="typewriter"></h1>
+    <h2>❤️ Ashmita ❤️</h2>
+
+    <img src="https://image2url.com/r2/default/images/1774728905403-03a3ccf9-a181-44b8-aacb-92cd24161fe1.jpeg">
+
+    <button onclick="showMessage()">Click for Surprise 💌</button>
+
+    <div id="message">
+        You are my happiness, my peace, my everything 💖<br>
+        Please always smile 😊❤️
+    </div>
+
+    <button onclick="scrollToProposal()">Next 💍</button>
+</div>
+
+<!-- SECTION 2 (PROPOSAL) -->
+<div class="section">
+
+    <div class="shayari">
+        Tere saath jeene ki khwahish hai 💖<br><br>
+        Har khushi tere naam karne ki chahat hai 💫<br><br>
+        Zindagi ke har mod par tera saath chahiye 🤝<br><br>
+        Tu hi meri duniya ❤️
+    </div>
+
+    <h2>💍 Will You Marry Me? 💍</h2>
+
+    <button class="yes" onclick="sayYes()">YES ❤️</button>
+    <button class="no" id="noBtn">NO 😜</button>
+
+    <div id="celebration">
+        <h2>🎉 You said YES!!! 💖</h2>
+        <p>I love you forever ❤️</p>
+    </div>
+
+</div>
+
+<audio id="music" src="https://www.bensound.com/bensound-music/bensound-love.mp3"></audio>
+
+<script>
+// TYPEWRITER
+const text = "❤️ I Love You Bbu ❤️";
+let i = 0;
+function typeWriter() {
+    if (i < text.length) {
+        document.getElementById("typewriter").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typeWriter, 100);
+    }
+}
+typeWriter();
+
+// MESSAGE
+function showMessage() {
+    document.getElementById("message").style.display = "block";
+}
+
+// SCROLL
+function scrollToProposal() {
+    window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+}
+
+// FLOAT HEARTS
+setInterval(() => {
+    let heart = document.createElement("div");
+    heart.classList.add("heartFloat");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}, 300);
+
+// STARS
+for (let i = 0; i < 100; i++) {
+    let star = document.createElement("div");
+    star.classList.add("star");
+    star.style.top = Math.random() * 100 + "vh";
+    star.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(star);
+}
+
+// YES
+function sayYes() {
+    document.getElementById("celebration").style.display = "block";
+    document.getElementById("music").play();
+
+    for (let i = 0; i < 40; i++) {
+        let fw = document.createElement("div");
+        fw.classList.add("firework");
+
+        fw.style.left = "50%";
+        fw.style.top = "50%";
+
+        fw.style.setProperty('--x', (Math.random()*400-200)+"px");
+        fw.style.setProperty('--y', (Math.random()*400-200)+"px");
+
+        document.body.appendChild(fw);
+        setTimeout(() => fw.remove(), 1000);
+    }
+}
+
+// NO RUN
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("mouseover", () => {
+    noBtn.style.left = Math.random() * 80 + "vw";
+    noBtn.style.top = Math.random() * 80 + "vh";
+});
+</script>
+
+</body>
+</html>
