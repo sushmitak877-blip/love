@@ -234,6 +234,35 @@ h1,h2,h3,h4{ font-family:'Fredoka', sans-serif; }
 .error-text{ color:#ffd2d2; font-size:0.75rem; margin-top:5px; display:none; }
 .field.error .error-text{ display:block; }
 
+/* Wish / Shayari style toggle */
+.style-toggle{
+  display:flex;
+  gap:8px;
+  background: rgba(255,255,255,0.08);
+  padding:5px;
+  border-radius: 50px;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+.style-btn{
+  flex:1;
+  border:none;
+  cursor:pointer;
+  padding: 10px 14px;
+  border-radius: 50px;
+  font-family:'Poppins', sans-serif;
+  font-weight:600;
+  font-size:0.85rem;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.25s ease;
+}
+.style-btn:hover{ color: var(--text-light); }
+.style-btn.active{
+  background: linear-gradient(120deg, var(--accent2), var(--gold));
+  color:#2b004d;
+  box-shadow: 0 0 16px rgba(255,111,216,0.5);
+}
+
 /* Buttons */
 .btn-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top: 10px; }
 .btn{
@@ -469,6 +498,14 @@ h1,h2,h3,h4{ font-family:'Fredoka', sans-serif; }
           <select id="occasion">
             <option value="">Select an occasion...</option>
           </select>
+        </div>
+
+        <div class="field">
+          <label>Message Style</label>
+          <div class="style-toggle" id="styleToggle">
+            <button type="button" class="style-btn active" id="wishModeBtn" data-mode="wish">💌 Wishes</button>
+            <button type="button" class="style-btn" id="shayariModeBtn" data-mode="shayari">🌸 Shayari</button>
+          </div>
         </div>
 
         <div class="field">
@@ -732,6 +769,339 @@ const MESSAGE_BANK = {
 };
 
 /* ---------------------------------------------------------------
+   1b. SHAYARI BANK (Hinglish) — 10 shayari per occasion, with emoji.
+   "{name}" is replaced live with the recipient's name, same as
+   the MESSAGE_BANK above.
+   --------------------------------------------------------------- */
+const SHAYARI_BANK = {
+  "Birthday": { emoji:"🎂", shayaris:[
+    "Zindagi ke is naye saal mein, {name}, khushiyan barsein har pal mein! 🎂🎉",
+    "Chandni ho ya dhoop ka saya, tumhare bina adhoora har ek maza — Happy Birthday {name}! 🎈✨",
+    "Umar ka ye naya safar, {name}, khushiyon se bhar jaaye tera har ghar. 🎂🌟",
+    "Mombattiyon ki roshni mein chamke, {name}, tumhari muskaan yun hi sadaiyan. 🕯️🎂",
+    "Har birthday pe bas yehi dua hai meri, {name} hamesha khush rahe zindagi teri. 🎉💫",
+    "Cake ki mithaas se bhi meethi hai tumhari yaari, {name}, Happy Birthday tumhe baar baar! 🎂❤️",
+    "Naye saal ki subah ho pyari, {name}, roshan ho har khwaish tumhari. ✨🎁",
+    "Tumhari muskaan hi sabse badi saugaat hai, {name}, birthday par yehi meri dua hai. 🎂💖",
+    "Gubbaron ki tarah ud jaaye har gam pyara, {name}, Happy Birthday ho tumhara! 🎈🎊",
+    "Har saal ke saath tum aur khoobsurat ho jaate ho, {name}, Happy Birthday dil se! 🎂🌟"
+  ]},
+  "Anniversary": { emoji:"💍", shayaris:[
+    "Do dilon ka ye safar suhana ho, {name}, har saal pehle se zyada deewana ho. 💍💕",
+    "Pyaar ki is kahani mein naye panne judte hain, {name}, Happy Anniversary, rishte yun hi ghadte hain. 💐🥂",
+    "Saath jiya har mausam, har toofan mein, {name}, yehi pyaar rahe humesha darmiyan mein. 💍✨",
+    "Tumhara saath hi meri sabse badi dua hai, {name}, is bandhan mein bas yehi maza hai. 💖🌹",
+    "Waqt guzarta hai par pyaar nahi ghatta, {name}, Happy Anniversary, ye rishta hai sabse accha. 💕",
+    "Ek dooje ka haath thaame, safar ye chalta rahe, {name}, har anniversary pyaar aur gehra rahe. 💍💫",
+    "Tumse mili zindagi ko ek naya rang, {name}, Happy Anniversary, chalte rahein hum saath sang sang. 🥂❤️",
+    "Chhoti chhoti baaton mein basi hai humari khushi, {name}, is pyaar ki umar ho sadiyon jaisi. 💐💖",
+    "Tumhare bina adhoori thi meri kahani, {name}, Happy Anniversary, ho tum meri sabse pyari nishaani. 💍✨",
+    "Har saal ye rishta aur mazboot ho jaaye, {name}, pyaar aur vishwaas dono badhte jaaye. 💕🌟"
+  ]},
+  "Valentine's Day": { emoji:"❤️", shayaris:[
+    "Dil ki dhadkan mein bas tera naam hai, {name}, Happy Valentine's Day, tu hi mera aaram hai. ❤️💘",
+    "Tumse mili nazar toh duniya badal gayi, {name}, dil ki har baat tumse hi sambhal gayi. 🌹💕",
+    "Pyaar mein kaho ya na kaho, {name}, tum hi ho jispe dil rakh hai raho. ❤️✨",
+    "Valentine's Day pe bas itna kehna hai, {name}, tumhare bina adhoora har ek pehna hai. 💘🌹",
+    "Tumhari muskaan mera sabse pyara khazana hai, {name}, is dil ka bas tum pe hi thikana hai. ❤️💫",
+    "Roz naya pyaar jagta hai tumse mil kar, {name}, Happy Valentine's Day, dil gaya hai tujh par. 💕🌹",
+    "Har lamha tumhare saath khaas lagta hai, {name}, tumhara pyaar hi zindagi ka raaz lagta hai. ❤️💘",
+    "Chaho ya na chaho, tum ho meri kismat, {name}, Happy Valentine's Day, tum ho meri mohabbat. 🌹💖",
+    "Tumse pyaar karke lagta hai jeena seekha hai, {name}, is dil ne bas tumhe hi cheekha hai. ❤️✨",
+    "Duniya ki bheed mein bas tum hi khaas ho, {name}, Happy Valentine's Day, tum mere paas ho. 💘💕"
+  ]},
+  "Rose Day": { emoji:"🌹", shayaris:[
+    "Ye gulab hai chhota sa, par pyaar mera bада, {name}, Happy Rose Day, tumse hai ye rishta gehra. 🌹💕",
+    "Har phool se sundar hai tumhari ada, {name}, is Rose Day par tumhe ye gulab sada. 🌹✨",
+    "Jaise gulab khilta hai dheere dheere, {name}, waise hi pyaar badhta hai mere aur tere. 🌷💖",
+    "Ek gulab bhejta hoon dil ke armaan ke saath, {name}, Happy Rose Day, rahoge tum sada mere saath. 🌹",
+    "Kaanton ke beech bhi gulab khilta hai pyara, {name}, tumhara saath hi mera sabse khoobsurat sahara. 🌹💫",
+    "Tumhari khushbu gulab se bhi pyari hai, {name}, Happy Rose Day, tum meri sabse badi khushi ki dhaari hai. 🌷❤️",
+    "Ye gulab mera pyaar, tumhe bata na sake, {name}, par dil ki baat ye phool sunaa jaa sake. 🌹",
+    "Rangon se sajaa hai ye gulaab pyara, {name}, Happy Rose Day ho tumhara. 🌹✨",
+    "Jitna pyara ye gulab, utni pyari ho tum, {name}, Happy Rose Day, kabhi na ho hum tum gum. 🌷💕",
+    "Tumhare liye chuna hai sabse khoobsurat gulab, {name}, Happy Rose Day, ho tum meri sabse pyari kitaab. 🌹💖"
+  ]},
+  "Propose Day": { emoji:"💍", shayaris:[
+    "{name}, dil ki baat kehni thi bahut zamaane se, ho jaoge mere, iss propose ke bahaane se? 💍💕",
+    "Bina tumhare adhoori hai meri kahani, {name}, ho jao mere, ban jao meri nishaani. 💖✨",
+    "Dil ne kaha hai bas ek hi baar, {name}, tum se karta hoon pyaar, karoge mujhse ikraar? 💍",
+    "Har dhadkan mein tumhara naam gunjta hai, {name}, iss Propose Day pe dil yehi kehta hai — ban jao meri zindagi ka safar. 💕",
+    "Chaha hai tumhe chupke chupke bahut dino se, {name}, aaj keh doon dil ki baat is mahine se. 💍✨",
+    "Tumhare bina adhoori si lagti hai kahani meri, {name}, ban jao saathi, ye zindagi hai teri. 💖",
+    "{name}, mera dil sirf tumhare liye dhadakta hai, propose kar raha hoon, aa jao mera bankar. 💍💕",
+    "Kabhi kaha nahi par ab keh deta hoon, {name}, tum ho meri duniya, yehi sach keh deta hoon. 💫",
+    "Iss Propose Day pe, {name}, ek sawaal hai mera, banoge kya meri zindagi ka sabse pyara sitaara? 💍✨",
+    "Dil se nikli hai ye baat aaj pehli baar, {name}, karoge mujhse pyaar, banoge mera pyaar? 💖💍"
+  ]},
+  "Chocolate Day": { emoji:"🍫", shayaris:[
+    "Chocolate jitni meethi, tum usse bhi zyada ho, {name}, Happy Chocolate Day, dil ki sabse pyari saza ho. 🍫💕",
+    "Har bite mein chocolate ki mithaas ghuli hai, {name}, par tumse zyada meethi kisi mein nahi mili. 🍫✨",
+    "Ye chocolate hai chhota sa tohfa mera, {name}, par pyaar mera hai isse bhi gehra. 🍫💖",
+    "Meetha khaake dil khush ho jaata hai, {name}, par tumhe dekh kar sab kuch pyara ho jaata hai. 🍬",
+    "Chocolate ki tarah tum bhi mujhe pasand ho, {name}, Happy Chocolate Day, tum mere sabse khaas ho. 🍫💕",
+    "Zindagi thodi kadwi lage toh koi na, {name}, tumhara saath hai toh sab kuch meetha sa. 🍫✨",
+    "Ye chocolate bhejta hoon pyaar ke saath, {name}, Happy Chocolate Day, rahna sada mere saath. 🍫💖",
+    "Tumhari baaton mein bhi chocolate jaisi mithaas hai, {name}, is Chocolate Day pe yehi ehsaas hai. 🍫💫",
+    "Meetha sa rishta hai humara pyara, {name}, Happy Chocolate Day, ho tumhara. 🍬❤️",
+    "Chocolate se zyada meethi tumhari muskaan hai, {name}, is din tumhe dekh kar dil ki har baat aasaan hai. 🍫💕"
+  ]},
+  "Teddy Day": { emoji:"🧸", shayaris:[
+    "Ye teddy hai chhota sa, par pyaar mera bada, {name}, Happy Teddy Day, tumse hai ye rishta gehra. 🧸💕",
+    "Jaise teddy bear ka saath lagta hai pyara, {name}, waise hi tumhara saath hai mera sahara. 🧸✨",
+    "Soft si ye teddy jitni pyari hai, {name}, tumhari muskaan usse bhi zyada pyari hai. 🧸💖",
+    "Gale lagane ko jab koi na mile, {name}, ye teddy sambhal lega, jab tum na mile. 🧸",
+    "Happy Teddy Day, {name}! Ye teddy tumhare liye pyaar ka nishaan hai. 🧸💫",
+    "Jitni pyari ye teddy, utne pyare ho tum, {name}, Happy Teddy Day, kabhi na ho hum tum gum. 🧸❤️",
+    "Ye chhota sa tohfa dil se bheja hai, {name}, Happy Teddy Day, pyaar isme samaya hai. 🧸✨",
+    "Teddy jaisa soft aur pyara tumhara dil hai, {name}, isliye toh ye din tumhare naam hai. 🧸💕",
+    "Har mushkil mein ye teddy saath rahega, {name}, jaise mera pyaar tumhe hamesha yaad rahega. 🧸💖",
+    "Happy Teddy Day, {name}! Tumhari muskaan hi meri sabse pyari cheez hai. 🧸✨"
+  ]},
+  "Promise Day": { emoji:"🤞", shayaris:[
+    "Ek waada karta hoon dil se, {name}, sath doonga har mod pe, har pal pe. 🤞💕",
+    "Tumhara haath thaame, chalunga har raah, {name}, Happy Promise Day, yehi hai mera nibaah. 🤍✨",
+    "Chahe waqt kaisa bhi ho, tumhe kabhi akela na chhodunga, {name}, ye waada hai mera, isse kabhi na todunga. 🤞",
+    "Pyaar mein waade nahi, bharosa hota hai, {name}, aur mera bharosa sirf tum pe hota hai. 💍💕",
+    "Har mushkil mein tumhara saath dunga, {name}, ye Promise Day pe waada nibhaunga. 🤞✨",
+    "Tumhare aansu ban jayein muskaan, ye waada hai mera, {name}, kabhi na hoga kam pyaar mera. 🤍💖",
+    "Waada hai ki har khushi tumhare saath baatunga, {name}, har dukh mein bhi tumhara haath thaame rahoonga. 🤞",
+    "Zindagi ke har rang mein tumhara saath hoga, {name}, ye pyaar kabhi kam nahi hoga. 💕✨",
+    "Happy Promise Day, {name}! Waada hai, hamesha tumhare saath rahoonga. 🤞💫",
+    "Tumhe khush rakhna hi mera sabse bada waada hai, {name}, ye pyaar sadiyon tak zinda hai. 🤍❤️"
+  ]},
+  "Hug Day": { emoji:"🤗", shayaris:[
+    "Ek hug mein basi hoti hai sabse pyari baat, {name}, Happy Hug Day, ho jaaye tumse mulaqat. 🤗💕",
+    "Door rahke bhi paas ka ehsaas dilata hai hug, {name}, isliye aaj bhej raha hoon dil se tug (pull). 🤗✨",
+    "Tumhare gale lagne mein sukoon milta hai, {name}, is Hug Day pe yehi armaan khilta hai. 🤗💖",
+    "Ek pyara sa hug bhejta hoon dil se, {name}, mile ye garmahat tumhe is mahine se. 🤗",
+    "Happy Hug Day, {name}! Ye virtual hug bhi utna hi pyara hai jitna asli. 🤗💫",
+    "Har gham bhula deta hai apnon ka hug, {name}, isliye bhej raha hoon ye pyara sa tug. 🤍",
+    "Tumhe gale lagane ka mann karta hai roz, {name}, Happy Hug Day, tumhare bina adhoori har khoj. 🤗✨",
+    "Ek hug mein simat jaaye saari udaasi, {name}, Happy Hug Day, tumhe mile bas khushi hi khushi. 🤗💕",
+    "Duur se bhi tumhe mehsoos karaunga apna pyaar, {name}, ye hug hai mera dil ka izhaar. 🤗❤️",
+    "Happy Hug Day, {name}! Tumhare bina adhoora sa lagta hai mera din. 🤗✨"
+  ]},
+  "Kiss Day": { emoji:"💋", shayaris:[
+    "Ek pyara sa kiss bhejta hoon dil se, {name}, Happy Kiss Day, mile khushi is pal se. 💋💕",
+    "Tumhari muskaan pe mera dil aata hai, {name}, isliye ye kiss tumhare liye bheja jaata hai. 💋✨",
+    "Pyaar mein ek chhota sa ishaara kaafi hota hai, {name}, Happy Kiss Day, dil isi mein khoya rehta hai. 💋💖",
+    "Door se bhi paas ka ehsaas dilata hai ye kiss, {name}, tumhare bina adhoora hai har manzil. 💋",
+    "Happy Kiss Day, {name}! Tumhare liye ye pyaar bhara ishaara. 💋💫",
+    "Ek kiss mein simat jaaye sara pyaar mera, {name}, tumse hi shuru hai ye safar mera. 💋❤️",
+    "Meethi si ye baat kehni thi tumse, {name}, Happy Kiss Day, dil khush hai tumse. 💋✨",
+    "Tumhare hothon ki muskaan hi sabse pyari hai, {name}, Happy Kiss Day, ye khushi sabse nyari hai. 💋💕",
+    "Pyaar bhara ek kiss bhejta hoon tumhare naam, {name}, is din ho tumhara ye pyaara kaam. 💋",
+    "Happy Kiss Day, {name}! Tumhare bina har lamha adhoora sa lagta hai. 💋✨"
+  ]},
+  "Friendship Day": { emoji:"🤝", shayaris:[
+    "Dosti wo rishta hai jo bina khoon ke bhi gehra hai, {name}, Happy Friendship Day, tu mera sabse pyara pehra hai. 🤝💛",
+    "Yaari mein na koi shart hoti hai, {name}, bas ek dooje ki fikar hoti hai. 🤍✨",
+    "Har mushkil mein tu mera saathi raha hai, {name}, isliye ye dosti sabse pyari raha hai. 🤝💕",
+    "Dost wahi hai jo bina kahe samajh jaaye, {name}, Happy Friendship Day, ye rishta yun hi chalta jaaye. 🤝",
+    "Hasi ho ya gham, tu hamesha saath raha, {name}, Happy Friendship Day, tu mera sabse khaas raha. 💛✨",
+    "Yaari ki koi keemat nahi hoti, {name}, bas ek dooje ki zaroorat hoti hai. 🤝💖",
+    "Dosti ke is rishte mein na koi jhooth hai, {name}, Happy Friendship Day, ye pyaar sabse sacha aur khoob hai. 🤝",
+    "Tere jaisa dost milna kismat ki baat hai, {name}, Happy Friendship Day, ye dosti sabse pyari saugaat hai. 🤝💛",
+    "Har raaz tujhse share kiya hai maine, {name}, isliye toh tu hai mera sabse khaas dost, jaane. 🤍✨",
+    "Happy Friendship Day, {name}! Tu mera wo dost hai jo hamesha saath rahega. 🤝💕"
+  ]},
+  "Boyfriend Day": { emoji:"💙", shayaris:[
+    "Tum ho mera sukoon, mera pyara ehsaas, {name}, Happy Boyfriend Day, tum ho mere sabse khaas. 💙💕",
+    "Tumhare saath har lamha khoobsurat lagta hai, {name}, tumhara pyaar hi meri sabse badi daulat hai. 💙✨",
+    "Tumhari muskaan dekh ke dil khush ho jaata hai, {name}, Happy Boyfriend Day, ye pyaar sabse pyara hai. 💙💖",
+    "Tum ho meri zindagi ka sabse pyara hissa, {name}, tumhare bina adhoora har kissa. 💙",
+    "Happy Boyfriend Day, {name}! Tum ho meri sabse khoobsurat kahani. 💙💫",
+    "Tumhare pyaar ne meri zindagi sawaar di hai, {name}, tumne mujhe pyaar karna sikha diya hai. 💙❤️",
+    "Tumhare saath har din khaas lagta hai, {name}, Happy Boyfriend Day, tumhara pyaar sabse pyara lagta hai. 💙✨",
+    "Tum ho mera sahara, mera sabse pyara yaar, {name}, Happy Boyfriend Day, tumse hai mera pyaar. 💙💕",
+    "Tumhari baaton mein basi hai meri khushi, {name}, Happy Boyfriend Day, ye pyaar rahe hamesha yunhi. 💙💖",
+    "Happy Boyfriend Day, {name}! Tum ho mera sabse pyara ehsaas. 💙✨"
+  ]},
+  "Girlfriend Day": { emoji:"💗", shayaris:[
+    "Tum ho meri zindagi ka sabse khoobsurat rang, {name}, Happy Girlfriend Day, tumhare saath har pal chang (joy). 💗💕",
+    "Tumhari muskaan meri sabse badi khushi hai, {name}, tumhara pyaar meri sabse pyari daulat hai. 💗✨",
+    "Tum ho mera sukoon, meri sabse pyari soch, {name}, Happy Girlfriend Day, tumse hai meri har khwaish. 💗💖",
+    "Tumhare bina adhoora sa lagta hai mera jahaan, {name}, tum ho meri zindagi ki sabse pyari daastaan. 💗",
+    "Happy Girlfriend Day, {name}! Tum ho meri sabse pyari kahani. 💗💫",
+    "Tumhare pyaar ne meri zindagi mehka di hai, {name}, tumne mujhe muskurana sikha diya hai. 💗❤️",
+    "Tumhare saath har din naya lagta hai, {name}, Happy Girlfriend Day, tumhara pyaar sabse pyara lagta hai. 💗✨",
+    "Tum ho meri dhadkan, meri sabse pyari yaar, {name}, Happy Girlfriend Day, tumse hai mera pyaar. 💗💕",
+    "Tumhari baaton mein basi hai meri khushi, {name}, Happy Girlfriend Day, ye pyaar rahe hamesha yunhi. 💗💖",
+    "Happy Girlfriend Day, {name}! Tum ho mera sabse pyara ehsaas. 💗✨"
+  ]},
+  "Mother's Day": { emoji:"🌷", shayaris:[
+    "Maa ki mamta jaisa is duniya mein kuch nahi, {name}, Happy Mother's Day, tumhare pyaar ka koi jawaab nahi. 🌷💕",
+    "Tumhari god mein mili sabse pyari chhaon, {name}, Happy Mother's Day, tum ho meri sabse pyari thaon (place). 🌷✨",
+    "Har dukh mein tumne mujhe sambhala hai, {name}, tumhara pyaar hi mera sabse bada hausla hai. 🌷💖",
+    "Maa, tumhari duayein hi meri sabse badi taaqat hain, {name}, Happy Mother's Day, tum meri sabse pyari saugaat ho. 🌷",
+    "Tumhari ungli thaam kar chalna sikha hai, {name}, tumne hi mujhe jeena sikhaya hai. 🌷💫",
+    "Tumhare bina adhoori hai meri har kahani, {name}, Happy Mother's Day, tum ho meri sabse pyari nishaani. 🌷❤️",
+    "Maa, tumhari muskaan hi meri sabse badi khushi hai, {name}, Happy Mother's Day, ye pyaar sadiyon tak yunhi rahe. 🌷✨",
+    "Tumhari mamta ka karz kabhi chuka na paunga, {name}, bas itna kahunga — tumse hi meri duniya hai. 🌷💕",
+    "Happy Mother's Day, {name}! Tum ho meri zindagi ki sabse pyari dua. 🌷💖",
+    "Tumhare pyaar ne mujhe har mushkil se bachaya hai, {name}, Happy Mother's Day, tumne hi mujhe sikhaya hai. 🌷✨"
+  ]},
+  "Father's Day": { emoji:"👔", shayaris:[
+    "Papa, tumhari ungli thaam kar chalna sikha hai, {name}, Happy Father's Day, tumne hi mujhe seedha rasta dikhaya hai. 👔💙",
+    "Tumhari mehnat ne meri zindagi sawaari hai, {name}, Happy Father's Day, tum ho meri sabse badi taaqat hamari. 👔✨",
+    "Har mushkil mein tum mera sahara bane, {name}, Happy Father's Day, tumse hi mere sapne pure hue. 👔💖",
+    "Papa, tumhara saaya hi meri sabse badi surakhsha hai, {name}, Happy Father's Day, tumse hi meri har khushi hai. 👔",
+    "Tumhari sikhaayi baatein hi meri sabse badi daulat hain, {name}, Happy Father's Day, tumse hi meri pehchaan hai. 👔💫",
+    "Bina kahe bhi sab samajh jaate ho tum, {name}, Happy Father's Day, tum ho mera sabse pyara hum. 👔❤️",
+    "Tumhari mehnat ne mujhe khada hona sikhaya hai, {name}, Happy Father's Day, tumne hi mujhe majboot banaya hai. 👔✨",
+    "Papa, tumhari chhaon mein hi mera sukoon hai, {name}, Happy Father's Day, tumse hi meri har khushi hai. 👔💙",
+    "Happy Father's Day, {name}! Tum ho meri zindagi ke sabse pyare hero. 👔💫",
+    "Tumhare aashirwad se hi meri har manzil aasaan hai, {name}, Happy Father's Day, tumse hi meri pehchaan hai. 👔✨"
+  ]},
+  "Women's Day": { emoji:"👩", shayaris:[
+    "Har roop mein khoobsurat, har roop mein taaqat, {name}, Happy Women's Day, tum ho ek anokhi barkat. 👩💜",
+    "Tumhari himmat aur tumhara pyaar dono anmol hain, {name}, Happy Women's Day, tum ek misaal ho. 👩✨",
+    "Tum khud ek kahani ho, khud ek mukaam ho, {name}, Happy Women's Day, tum ek pehchaan ho. 👩💖",
+    "Tumhari mehnat aur himmat ne duniya badli hai, {name}, Happy Women's Day, tumse hi roshni phaili hai. 👩",
+    "Har mushkil ko haske paar kiya hai tumne, {name}, Happy Women's Day, ho tum sabse pyari. 👩💫",
+    "Tumhari taaqat aur tumhara pyaar dono kamaal hain, {name}, Happy Women's Day, tum ek misaal ho. 👩❤️",
+    "Duniya ki har khushi tumse hi hai pyari, {name}, Happy Women's Day, tum ho sabse nyari. 👩✨",
+    "Tumhari himmat ne kai kahaniyan likhi hain, {name}, Happy Women's Day, tumne apni pehchaan banaayi hai. 👩💜",
+    "Happy Women's Day, {name}! Tum ho ek roshni, ek misaal. 👩💫",
+    "Tumhare bina adhoori hai ye duniya sari, {name}, Happy Women's Day, tum ho sabse pyari. 👩✨"
+  ]},
+  "Christmas": { emoji:"🎄", shayaris:[
+    "Barfili raatein, jagmagati lights, {name}, Merry Christmas, ho tumhari saari khushiyan bright. 🎄❄️",
+    "Santa ki jholi mein ho tumhare liye pyaar bhare tohfe, {name}, Merry Christmas, khushiyan aaye tumhare ghar. 🎅🎁",
+    "Christmas tree ki roshni jaisi chamke tumhari zindagi, {name}, Merry Christmas, ho har khwaish poori. 🎄✨",
+    "Ghanti ki awaaz mein basi ho khushiyan pyari, {name}, Merry Christmas, ho tumhari zindagi roshan sari. 🔔🎄",
+    "Barf ki safedi jaisi pure ho tumhari duayein, {name}, Merry Christmas, khushiyan tumhe har taraf se aayein. ❄️🎄",
+    "Santa ka tohfa ho ya pyaar bhara sandesh, {name}, Merry Christmas, khushiyan rahein tumhare paas. 🎅💫",
+    "Christmas ki raat ho jaadu bhari, {name}, milein tumhe khushiyan sari. 🎄❤️",
+    "Ghar sajaa hai lights se pyaari, {name}, Merry Christmas, khushi ho tumhari. 🎄✨",
+    "Merry Christmas, {name}! Ho tumhara ye tyohaar sabse khaas. 🎄🎁",
+    "Barf gire ya na gire, khushiyan zaroor barsengi, {name}, Merry Christmas, ye dua meri sach hogi. ❄️🎄"
+  ]},
+  "New Year": { emoji:"🎆", shayaris:[
+    "Naya saal laaye naye khwaab, {name}, Happy New Year, poori ho har chaahat aur hisaab. 🎆✨",
+    "Purana saal chhod, naya saal apna lo, {name}, Happy New Year, khushiyan sang le lo. 🎉🥂",
+    "Har din ho khaas, har pal ho pyara, {name}, Happy New Year, ho ye saal sabse nyara. 🎆💫",
+    "Naye saal ki subah ho roshan, {name}, poori ho tumhari har koshish. ✨🎇",
+    "Naye saal mein miley khushiyan hazaar, {name}, Happy New Year, tumse hai meri dua ye baar. 🎆❤️",
+    "Beeta saal sikha gaya kai baatein pyari, {name}, naya saal laaye khushi sari. 🎉✨",
+    "Naye saal ka pehla sooraj ho tumhare naam, {name}, poori ho har khwaish, har ek kaam. 🎆",
+    "Happy New Year, {name}! Ho ye saal sabse khaas tumhare liye. 🎊✨",
+    "Naya safar, naye rang, naye khwaab, {name}, Happy New Year, poora ho har hisaab. 🎆💫",
+    "Ghadiyaal baje barah, khushiyan aayein sari, {name}, Happy New Year, zindagi ho tumhari pyari. 🥂🎉"
+  ]},
+  "Diwali": { emoji:"🪔", shayaris:[
+    "Diyon ki roshni mein chamke tumhari zindagi, {name}, Happy Diwali, door ho har andheri. 🪔✨",
+    "Patakhon ki chamak jaisi ho tumhari khushiyan, {name}, Happy Diwali, poori ho tumhari duayein. 🎆💫",
+    "Diwali ki roshni tumhare ghar mein aaye khushiyan laaye, {name}, ye tyohaar tumhe muskurahat de jaaye. 🪔❤️",
+    "Mithaas bhari ho zindagi tumhari, {name}, Happy Diwali, ho khushi sari. 🪔🍬",
+    "Har diya jalaaye khushiyan tumhare naam, {name}, Happy Diwali, poora ho har kaam. 🪔✨",
+    "Roshni ka ye tyohaar laaye khushiyan apaar, {name}, Happy Diwali, milta rahe tumhe pyaar. 🪔💛",
+    "Andhera door ho, roshni har taraf ho, {name}, Happy Diwali, khushiyan tumhare saath ho. 🪔🎇",
+    "Diwali ki subah ho naye khwaabon ke saath, {name}, milein tumhe khushiyan din raat. 🪔✨",
+    "Happy Diwali, {name}! Ho tumhara ghar roshni se bhara. 🪔💫",
+    "Patakhon ki gunj mein basi ho khushi, {name}, Happy Diwali, ye tyohaar ho sabse pyara sabhi. 🎆🪔"
+  ]},
+  "Eid": { emoji:"🌙", shayaris:[
+    "Chaand raat ki roshni jaisi khubsurat ho tumhari zindagi, {name}, Eid Mubarak, khushiyan aayein sari. 🌙✨",
+    "Eid ka chaand laaye khushiyan hazaar, {name}, Eid Mubarak, milta rahe tumhe pyaar. 🌙💫",
+    "Sewaiyan meethi ho jitni, utni meethi ho tumhari zindagi, {name}, Eid Mubarak, ho khushi sari. 🌙🍯",
+    "Duayein qubool ho tumhari sari, {name}, Eid Mubarak, khushiyan ho tumhari. 🌙❤️",
+    "Chaand ki roshni jaise chamke tumhari zindagi, {name}, Eid Mubarak, door ho har mushkil. 🌙✨",
+    "Eid ka tyohaar laaye pyaar aur ekta, {name}, Eid Mubarak, poori ho har dua tumhari. 🌙💛",
+    "Ghar mein khushiyan, dil mein sukoon, {name}, Eid Mubarak, ho tumhara ye din anoop. 🌙✨",
+    "Namaz ki dua ho qubool tumhari, {name}, Eid Mubarak, khushi ho zindagi sari. 🌙🕌",
+    "Eid Mubarak, {name}! Ho tumhara ghar khushiyon se bhara. 🌙💫",
+    "Chaand raat ki mubarakbaad ho tumhe, {name}, Eid Mubarak, milein khushiyan hamesha tumhe. 🌙✨"
+  ]},
+  "Congratulations": { emoji:"🎊", shayaris:[
+    "Mehnat rang laayi hai tumhari, {name}, badhai ho, ye jeet hai sabse pyari. 🎊🏆",
+    "Sapne sach hue hain tumhare, {name}, badhai ho is safar mein tumhare. 🎉✨",
+    "Tumhari lagan ne kamaal kar diya, {name}, badhai ho, tumne naam roshan kar diya. 🎊💫",
+    "Har mushkil ko paar kiya tumne himmat se, {name}, badhai ho is jeet ki mohabbat se. 🏆❤️",
+    "Tumhare hausle ne rang laaya hai, {name}, badhai ho, ye pal khaas banaya hai. 🎊✨",
+    "Mehnat kabhi zaya nahi jaati, {name}, badhai ho, tumhari kamyaabi sabko bhaati. 🎉💖",
+    "Tumne sabit kar diya khud ko sabse pyara, {name}, badhai ho, ye din hai tumhara. 🎊🌟",
+    "Congratulations, {name}! Ye kamyaabi tumhari mehnat ka phal hai. 🏆✨",
+    "Naye mukaam ki taraf ek aur kadam, {name}, badhai ho, badhta rahe tumhara ye safar. 🎊💫",
+    "Tumhari is jeet pe dil se badhai, {name}, aage bhi milti rahe yun hi kamyaabi. 🎉❤️"
+  ]},
+  "Thank You": { emoji:"🙏", shayaris:[
+    "Tumhare saath ne mujhe himmat di hai, {name}, shukriya, tumne meri madad ki hai. 🙏💕",
+    "Bina kahe bhi samajh jaate ho tum, {name}, shukriya, tum jaisa dost hai bahut kam. 🙏✨",
+    "Tumhare ehsaan ka karz kabhi na chuka paunga, {name}, bas itna kahunga — shukriya har baar tumhara. 🙏💖",
+    "Tumhari madad ne meri raah aasaan ki hai, {name}, shukriya, tumne meri zindagi mein rang bhare hain. 🙏",
+    "Thank you, {name}! Tumhari mehrbaani kabhi nahi bhoolunga. 🙏✨",
+    "Tumhare saath ka shukriya kaise ada karoon, {name}, bas itna kahunga — tum ho mere sabse khaas hamsafar. 🙏💫",
+    "Tumhari ek muskaan ne meri thakaan mita di, {name}, shukriya, tumne meri zindagi sawaar di. 🙏❤️",
+    "Tumhare bina ye safar mushkil hota, {name}, shukriya, tumne saath diya jab zaroorat hoti. 🙏✨",
+    "Har waqt tumne mera saath diya hai, {name}, shukriya, tumne har mod pe raah dikhaya hai. 🙏💕",
+    "Thank you, {name}! Tumhare pyaar aur saath ke liye dil se shukriya. 🙏✨"
+  ]},
+  "Sorry": { emoji:"🌸", shayaris:[
+    "Galti hui hai mujhse, maaf kar do na, {name}, dil se maafi maangta hoon, sun lo na. 🌸🙏",
+    "Tumhe dukh pahunchaya, ye galti thi meri, {name}, maaf kar do, ye guzarish hai meri. 🌸💐",
+    "Alfaaz kam pad jaate hain maafi maangne mein, {name}, par dil se sorry hai is pal mein. 🌸✨",
+    "Tumhara dil dukhaya, ye sochta hoon roz, {name}, maaf kar do, dhoond raha hoon wapas woh khoj. 🌸💕",
+    "Galti maan-na hi sabse bada sabak hai, {name}, sorry, tumhara dil dukhana galat kadam tha. 🌸",
+    "Tumhari muskaan wapas laane ki koshish hai meri, {name}, maaf kar do, ye galti thi meri. 🌸💖",
+    "Sorry {name}, dil se maafi chahta hoon, tumhe khush dekhna chahta hoon. 🌸✨",
+    "Rishta tootne se pehle sambhal lena chahta hoon, {name}, maafi maang kar wapas apna banaana chahta hoon. 🌸",
+    "Galti ho gayi, maaf kar do meri jaan, {name}, tumhara pyaar hai meri sabse badi pehchaan. 🌸💕",
+    "Sorry, {name}! Tumhe dukhi dekh kar dil bhi dukhta hai mera. 🌸🙏"
+  ]},
+  "Good Morning": { emoji:"☀️", shayaris:[
+    "Subah ki pehli kiran jaisi ho tumhari muskaan, {name}, Good Morning, ho tumhara din aasaan. ☀️💫",
+    "Chai ki pehli chuski jaisi meethi ho subah tumhari, {name}, Good Morning, khushi ho sari. ☀️✨",
+    "Naya din, nayi umeed, {name}, Good Morning, poori ho har khwaahish tumhari. 🌞",
+    "Suraj ki kirno se roshan ho tumhara din, {name}, Good Morning, khushiyan rahein rangeen. ☀️💖",
+    "Subah ki taazgi jaisi ho tumhari zindagi, {name}, Good Morning, khushi ho sari. 🌻✨",
+    "Har subah laaye naye mauke, {name}, Good Morning, poore ho tumhare sapne saare. ☀️💫",
+    "Good Morning, {name}! Tumhara din shubh ho aur khushiyon bhara ho. ☀️❤️",
+    "Neend se jaago aur muskurao, {name}, Good Morning, naya din tumhare naam sajao. 🌞✨",
+    "Subah ki dhoop jaisi garmahat rahe tumhare dil mein, {name}, Good Morning, khushi rahe tumhare sang mein. ☀️💕",
+    "Good Morning, {name}! Aaj ka din tumhare liye khaas ho. ☀️✨"
+  ]},
+  "Good Night": { emoji:"🌙", shayaris:[
+    "Chaand sitaron ki chhaon mein sukoon se so jao, {name}, Good Night, meethe sapne sajao. 🌙✨",
+    "Din ki thakaan bhool kar aaram se so jao, {name}, Good Night, kal ka din pyaar bhara ho. 🌙💫",
+    "Taaron ki chamak jaisi ho tumhari raat, {name}, Good Night, sukoon se guzre saari baat. 🌙💖",
+    "Neend ki godi mein chain se so jao, {name}, Good Night, kal naya savera lao. 🌙",
+    "Good Night, {name}! Tumhari raat sukoon bhari ho. 🌙✨",
+    "Sapno ki duniya mein kho jao aaj, {name}, Good Night, mile tumhe aaram bina kisi laaj. 🌙💕",
+    "Chandni raat jaisi shaant ho tumhari neend, {name}, Good Night, mile tumhe sukoon ka pind. 🌙",
+    "Aaram se so jao, kal naya din aayega, {name}, Good Night, khushiyan lekar aayega. 🌙✨",
+    "Good Night, {name}! Meethi neend aur pyare sapne tumhare naam. 🌙💫",
+    "Taaron bhari raat mein sukoon se so jao, {name}, Good Night, kal ke liye himmat lao. 🌙💖"
+  ]},
+  "Miss You": { emoji:"🥺", shayaris:[
+    "Tumhari yaad aati hai har pal, {name}, miss you, tumhare bina lagta hai kal. 🥺💕",
+    "Doori badhi hai par pyaar kam nahi hua, {name}, miss you, tumhare bina din adhoora hua. 🥺✨",
+    "Tumhari baaton ki kami mehsoos hoti hai, {name}, miss you, tumhari yaad hi sabse pyari hoti hai. 🥺💖",
+    "Har jagah dhoondta hoon tumhe, {name}, miss you, tumhare bina adhoora sa lagta hai. 🥺",
+    "Tumhare bina ye shehar bhi ajnabi lagta hai, {name}, miss you, tumhara saath hi sabse pyara lagta hai. 🥺💫",
+    "Yaadon mein basi ho tum har pal, {name}, miss you, aa jao kal na sahi, aaj hi chal. 🥺❤️",
+    "Tumhari kami ka ehsaas har din hota hai, {name}, miss you, milne ka wada kab pura hoga. 🥺",
+    "Duur reh kar bhi paas ho tum dil ke, {name}, miss you, tumhare bina lagta hai sab fike. 🥺💕",
+    "Miss you, {name}! Tumhare bina zindagi thodi si adhoori lagti hai. 🥺✨",
+    "Tumhari ek jhalak ki talaash hai mujhe, {name}, miss you, aa jao jaldi, intezaar hai mujhe. 🥺💖"
+  ]},
+  "Love": { emoji:"💖", shayaris:[
+    "Tumse pyaar karke lagta hai zindagi sanwar gayi, {name}, dil ki har dua tumse hi qubool hui. 💖❤️",
+    "Tum ho meri dhadkan, meri sabse pyari soch, {name}, I love you, tumse hai meri har khwaish. 💕✨",
+    "Pyaar mein tumhe paake lagta hai sab kuch mil gaya, {name}, dil ka har armaan tumse hi khil gaya. 💖",
+    "Tumhare bina adhoori hai meri har kahani, {name}, I love you, tum ho meri sabse pyari nishaani. 💕💫",
+    "Tum ho meri duniya, meri sabse pyari jagah, {name}, I love you, tumse hi hai meri har wajah. 💖❤️",
+    "Chaha hai tumhe dil se, bina kisi shart ke, {name}, I love you, is pyaar mein na koi baat ke. 💕",
+    "Tumhare saath har lamha khoobsurat lagta hai, {name}, I love you, tumhara pyaar sabse pyara lagta hai. 💖✨",
+    "Tumse mili mohabbat ne mujhe pura kar diya, {name}, I love you, dil ne bas tumhe hi chun liya. 💕💖",
+    "Tum ho mera sukoon, mera pyara ehsaas, {name}, I love you, tum ho mere sabse khaas. 💖",
+    "Har janam mein tumhe hi chahunga, {name}, I love you, tumse hi ye pyaar nibhaunga. 💕✨"
+  ]},
+  "Custom": { emoji:"✨", shayaris:[] }
+};
+
+/* ---------------------------------------------------------------
    2. DOM REFERENCES
    --------------------------------------------------------------- */
 const occasionSelect   = document.getElementById('occasion');
@@ -756,6 +1126,12 @@ const clearBtn         = document.getElementById('clearBtn');
 const toast            = document.getElementById('toast');
 const toastText        = document.getElementById('toastText');
 
+const wishModeBtn      = document.getElementById('wishModeBtn');
+const shayariModeBtn   = document.getElementById('shayariModeBtn');
+
+// Which message style is currently active: 'wish' (English wishes) or 'shayari' (Hinglish shayari)
+let currentMode = 'wish';
+
 /* ---------------------------------------------------------------
    3. POPULATE OCCASION DROPDOWN
    --------------------------------------------------------------- */
@@ -767,9 +1143,23 @@ Object.keys(MESSAGE_BANK).forEach(occ => {
 });
 
 /* ---------------------------------------------------------------
-   4. WHEN OCCASION CHANGES -> populate message dropdown
+   Helper — returns the active bank entry (messages or shayaris)
+   for a given occasion, based on the current style mode.
    --------------------------------------------------------------- */
-occasionSelect.addEventListener('change', () => {
+function getActiveEntries(occ){
+  if(!occ) return null;
+  if(currentMode === 'shayari'){
+    const entry = SHAYARI_BANK[occ];
+    return { emoji: entry.emoji, list: entry.shayaris };
+  }
+  const entry = MESSAGE_BANK[occ];
+  return { emoji: entry.emoji, list: entry.messages };
+}
+
+/* ---------------------------------------------------------------
+   4. WHEN OCCASION CHANGES (or STYLE TOGGLES) -> populate message dropdown
+   --------------------------------------------------------------- */
+function populateMessageDropdown(){
   const occ = occasionSelect.value;
   messageSelect.innerHTML = '';
 
@@ -779,34 +1169,53 @@ occasionSelect.addEventListener('change', () => {
     return;
   }
 
-  const bank = MESSAGE_BANK[occ];
+  const active = getActiveEntries(occ);
 
-  if(occ === "Custom" || bank.messages.length === 0){
-    messageSelect.innerHTML = '<option value="">Write your own message below ⬇️</option>';
+  if(occ === "Custom" || active.list.length === 0){
+    const label = currentMode === 'shayari'
+      ? 'Write your own shayari below ⬇️'
+      : 'Write your own message below ⬇️';
+    messageSelect.innerHTML = `<option value="">${label}</option>`;
     customMessage.value = '';
     customMessage.focus();
   } else {
     const defaultOpt = document.createElement('option');
     defaultOpt.value = '';
-    defaultOpt.textContent = 'Choose a message...';
+    defaultOpt.textContent = currentMode === 'shayari' ? 'Choose a shayari...' : 'Choose a message...';
     messageSelect.appendChild(defaultOpt);
 
-    bank.messages.forEach((msg, idx) => {
+    active.list.forEach((msg) => {
       const opt = document.createElement('option');
       opt.value = msg;
       opt.textContent = msg.replace('{name}', recipientInput.value.trim() || 'them').slice(0, 60) + '...';
       messageSelect.appendChild(opt);
     });
 
-    // Auto-select the first predefined message for convenience
+    // Auto-select the first predefined message/shayari for convenience
     messageSelect.selectedIndex = 1;
-    customMessage.value = bank.messages[0].replace(/{name}/g, recipientInput.value.trim() || 'Friend');
+    customMessage.value = active.list[0].replace(/{name}/g, recipientInput.value.trim() || 'Friend');
   }
 
   // Spawn a burst of themed floating emoji when an occasion is picked
-  spawnFloatBurst(bank.emoji, 6);
+  spawnFloatBurst(active.emoji, 6);
   updatePreview();
-});
+}
+
+occasionSelect.addEventListener('change', populateMessageDropdown);
+
+/* ---------------------------------------------------------------
+   4b. WISH / SHAYARI STYLE TOGGLE
+   --------------------------------------------------------------- */
+function setMode(mode){
+  currentMode = mode;
+  wishModeBtn.classList.toggle('active', mode === 'wish');
+  shayariModeBtn.classList.toggle('active', mode === 'shayari');
+  // Re-populate the message dropdown for the newly selected style
+  populateMessageDropdown();
+}
+
+wishModeBtn.addEventListener('click', () => setMode('wish'));
+shayariModeBtn.addEventListener('click', () => setMode('shayari'));
 
 /* ---------------------------------------------------------------
    5. WHEN A PREDEFINED MESSAGE IS PICKED -> load into textarea
@@ -930,6 +1339,7 @@ clearBtn.addEventListener('click', () => {
   document.getElementById('wishForm').reset();
   messageSelect.innerHTML = '<option value="">Select an occasion first...</option>';
   numberField.classList.remove('error');
+  setMode('wish'); // also resets the style toggle back to default
   updatePreview();
   showToast('🗑️ Form cleared.');
 });
