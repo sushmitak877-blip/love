@@ -2,246 +2,1066 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>For Ashmita ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wishify — Send Beautiful Greetings on WhatsApp</title>
+
+<!-- Google Fonts: Fredoka for playful headings, Poppins for clean body text -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-body {
-    margin: 0;
-    font-family: 'Segoe UI', sans-serif;
-    overflow-x: hidden;
-    color: white;
-    background: url('https://image2url.com/r2/default/images/1774729786234-0f2bc7eb-09cd-4f39-a161-aef2b1454208.jpg') no-repeat center/cover;
-background-attachment: fixed;
-    text-align: center;
+/* ============================================================
+   ROOT VARIABLES — Wishify Design Tokens
+   ============================================================ */
+:root{
+  --purple:#4a00e0;
+  --pink:#ff5da2;
+  --orange:#ffb347;
+  --gold:#ffd86f;
+  --glass-bg: rgba(255,255,255,0.14);
+  --glass-bg-soft: rgba(255,255,255,0.08);
+  --glass-border: rgba(255,255,255,0.35);
+  --text-light:#fff8f0;
+  --text-muted: rgba(255,248,240,0.72);
+  --accent: #ffd86f;
+  --accent2: #ff6fd8;
+  --danger:#ff6b6b;
+  --success:#6bffb0;
+  --radius-lg: 26px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --shadow-soft: 0 8px 32px rgba(31, 0, 60, 0.35);
 }
 
-/* Sections */
-.section {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html{ scroll-behavior:smooth; }
+
+body{
+  font-family:'Poppins', sans-serif;
+  color: var(--text-light);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+  /* Animated multi-colour gradient background */
+  background: linear-gradient(120deg, var(--purple), var(--pink), var(--orange), var(--gold));
+  background-size: 400% 400%;
+  animation: gradientShift 18s ease infinite;
 }
 
-/* Stars */
-.star {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: white;
-    animation: twinkle 2s infinite alternate;
+@keyframes gradientShift{
+  0%{ background-position: 0% 50%; }
+  50%{ background-position: 100% 50%; }
+  100%{ background-position: 0% 50%; }
 }
 
-@keyframes twinkle {
-    from { opacity: 0.3; }
-    to { opacity: 1; }
+h1,h2,h3,h4{ font-family:'Fredoka', sans-serif; }
+
+::selection{ background: var(--accent2); color:#2b004d; }
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
-/* Typewriter */
-#typewriter {
-    font-size: 2.5em;
-    border-right: 3px solid white;
-    white-space: nowrap;
-    overflow: hidden;
+/* ============================================================
+   FLOATING DECOR LAYER (hearts, flowers, balloons)
+   ============================================================ */
+#floatLayer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:0;
+}
+.float-item{
+  position:absolute;
+  bottom:-10%;
+  font-size: 28px;
+  opacity:0.85;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+  animation-name: floatUp;
+  animation-timing-function: ease-in;
+  animation-iteration-count: 1;
+  will-change: transform, opacity;
+}
+@keyframes floatUp{
+  0%{ transform: translateY(0) translateX(0) rotate(0deg); opacity:0; }
+  10%{ opacity:0.9; }
+  50%{ transform: translateY(-55vh) translateX(var(--drift, 20px)) rotate(15deg); }
+  90%{ opacity:0.8; }
+  100%{ transform: translateY(-115vh) translateX(calc(var(--drift, 20px) * -1)) rotate(-10deg); opacity:0; }
 }
 
-/* Image */
-img {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    margin-top: 20px;
-    border: 3px solid white;
+/* Confetti canvas overlay, used only during celebration burst */
+#confettiCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:999;
 }
 
-/* Button */
-button {
-    margin-top: 15px;
-    padding: 12px 25px;
-    border: none;
-    background: #ff4d6d;
-    color: white;
-    border-radius: 25px;
-    cursor: pointer;
+/* ============================================================
+   LAYOUT SHELL
+   ============================================================ */
+.container{
+  position:relative;
+  z-index:1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
 }
 
-button:hover {
-    background: #ff1e4d;
+/* Hero */
+.hero{
+  text-align:center;
+  margin-bottom: 40px;
+  animation: fadeSlideDown 0.9s ease both;
+}
+@keyframes fadeSlideDown{
+  from{ opacity:0; transform: translateY(-24px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+.hero .logo{
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight:700;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #fff, var(--gold), #fff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip:text;
+  color:transparent;
+  animation: shine 4s linear infinite;
+  display:inline-block;
+}
+@keyframes shine{
+  to{ background-position: 200% center; }
+}
+.hero .tagline{
+  margin-top:10px;
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  color: var(--text-muted);
+  font-weight:300;
+}
+.hero .emoji-row{ margin-top:14px; font-size:1.6rem; }
+
+/* Grid: form + preview */
+.app-grid{
+  display:grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 28px;
+  align-items:start;
+}
+@media (max-width: 900px){
+  .app-grid{ grid-template-columns: 1fr; }
 }
 
-/* Message */
-#message {
-    display: none;
-    margin-top: 20px;
+/* ============================================================
+   GLASSMORPHISM CARD
+   ============================================================ */
+.glass-card{
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--shadow-soft);
+  padding: 28px;
+  animation: fadeUp 0.8s ease both;
+}
+@keyframes fadeUp{
+  from{ opacity:0; transform: translateY(28px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+.glass-card h2{
+  font-size:1.4rem;
+  margin-bottom: 18px;
+  display:flex;
+  align-items:center;
+  gap:8px;
 }
 
-/* Floating hearts */
-.heartFloat {
-    position: absolute;
-    bottom: -10px;
-    color: #ff4d6d;
-    animation: floatUp 6s linear infinite;
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.field{
+  margin-bottom: 18px;
+}
+.field label{
+  display:block;
+  font-size:0.85rem;
+  margin-bottom:6px;
+  color: var(--text-muted);
+  font-weight:500;
+  letter-spacing: 0.3px;
+}
+.field input,
+.field select,
+.field textarea{
+  width:100%;
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border:1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.10);
+  color: var(--text-light);
+  font-family:'Poppins', sans-serif;
+  font-size:0.95rem;
+  outline:none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+.field textarea{ resize: vertical; min-height: 92px; }
+.field input::placeholder,
+.field textarea::placeholder{ color: rgba(255,255,255,0.5); }
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  border-color: var(--accent);
+  background: rgba(255,255,255,0.16);
+  box-shadow: 0 0 0 4px rgba(255,216,111,0.18);
+}
+.field select option{ color:#222; }
+
+.field small.hint{
+  display:block;
+  margin-top:5px;
+  font-size:0.74rem;
+  color: rgba(255,255,255,0.55);
+}
+.field.error input{ border-color: var(--danger); box-shadow: 0 0 0 4px rgba(255,107,107,0.18); }
+.error-text{ color:#ffd2d2; font-size:0.75rem; margin-top:5px; display:none; }
+.field.error .error-text{ display:block; }
+
+/* Buttons */
+.btn-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top: 10px; }
+.btn{
+  border:none;
+  cursor:pointer;
+  font-family:'Poppins', sans-serif;
+  font-weight:600;
+  font-size:0.92rem;
+  padding: 14px 22px;
+  border-radius: 50px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition: transform 0.2s ease, box-shadow 0.3s ease, filter 0.2s ease;
+  position:relative;
+  flex:1 1 auto;
+  justify-content:center;
+}
+.btn:active{ transform: scale(0.97); }
+
+.btn-primary{
+  background: linear-gradient(120deg, #25D366, #128C7E);
+  color:#fff;
+  box-shadow: 0 0 18px rgba(37,211,102,0.55), 0 6px 18px rgba(0,0,0,0.25);
+}
+.btn-primary:hover{
+  filter: brightness(1.08);
+  box-shadow: 0 0 28px rgba(37,211,102,0.85), 0 8px 22px rgba(0,0,0,0.3);
+  transform: translateY(-2px);
 }
 
-@keyframes floatUp {
-    to {
-        transform: translateY(-100vh);
-        opacity: 0;
-    }
+.btn-secondary{
+  background: rgba(255,255,255,0.16);
+  color: var(--text-light);
+  border: 1px solid rgba(255,255,255,0.4);
+}
+.btn-secondary:hover{
+  background: rgba(255,255,255,0.26);
+  box-shadow: 0 0 18px rgba(255,255,255,0.25);
+  transform: translateY(-2px);
 }
 
-/* Shayari */
-.shayari {
-    background: rgba(255,255,255,0.2);
-    padding: 20px;
-    border-radius: 15px;
-    backdrop-filter: blur(10px);
+.btn:disabled{ opacity:0.6; cursor:not-allowed; transform:none; }
+
+/* Spinner inside button while "sending" */
+.spinner{
+  width:16px; height:16px;
+  border:2.5px solid rgba(255,255,255,0.4);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation: spin 0.7s linear infinite;
+  display:none;
+}
+.spinner.show{ display:inline-block; }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+
+/* ============================================================
+   PREVIEW CARD (the greeting card)
+   ============================================================ */
+.preview-wrap{ position:sticky; top:20px; }
+
+.card-preview{
+  position:relative;
+  overflow:hidden;
+  min-height: 420px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding: 40px 26px;
+  border-radius: var(--radius-lg);
+}
+.card-preview::before{
+  /* Glowing rotating border accent behind the card */
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius: inherit;
+  padding:2px;
+  background: conic-gradient(from 0deg, var(--pink), var(--gold), var(--purple), var(--pink));
+  animation: rotateBorder 6s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index:0;
+  opacity:0.85;
+}
+@keyframes rotateBorder{ to{ transform: rotate(360deg); } }
+
+.card-inner{ position:relative; z-index:1; }
+
+.card-emoji{
+  font-size: 3.6rem;
+  margin-bottom: 6px;
+  animation: bounce 2.4s ease-in-out infinite;
+}
+@keyframes bounce{
+  0%,100%{ transform: translateY(0); }
+  50%{ transform: translateY(-10px); }
 }
 
-/* YES/NO */
-.yes { background: #28a745; }
-.no {
-    position: absolute;
+.card-occasion-tag{
+  display:inline-block;
+  padding: 5px 16px;
+  border-radius: 50px;
+  background: rgba(255,255,255,0.18);
+  border:1px solid rgba(255,255,255,0.35);
+  font-size:0.75rem;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  margin-bottom: 16px;
 }
 
-/* Celebration */
-#celebration {
-    display: none;
+.card-recipient{
+  font-family:'Fredoka', sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  font-weight:700;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, #fff, var(--gold));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
 }
 
-/* Fireworks */
-.firework {
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    background: yellow;
-    border-radius: 50%;
-    animation: boom 1s ease-out;
+.card-message{
+  font-size: 1.02rem;
+  line-height:1.65;
+  color: var(--text-light);
+  white-space: pre-wrap;
+  max-width: 480px;
+  font-weight:300;
 }
 
-@keyframes boom {
-    to {
-        transform: translate(var(--x), var(--y));
-        opacity: 0;
-    }
+.card-signature{
+  margin-top: 22px;
+  font-size:0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
 }
+
+/* Live update pulse effect */
+.pulse-update{ animation: pulseUpdate 0.5s ease; }
+@keyframes pulseUpdate{
+  0%{ transform: scale(1); }
+  30%{ transform: scale(1.015); }
+  100%{ transform: scale(1); }
+}
+
+/* Preview action buttons */
+.preview-actions{ display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
+
+/* ============================================================
+   TOAST NOTIFICATION
+   ============================================================ */
+#toast{
+  position:fixed;
+  bottom:26px;
+  left:50%;
+  transform: translateX(-50%) translateY(120px);
+  background: rgba(20,20,30,0.9);
+  border:1px solid rgba(255,255,255,0.25);
+  color:#fff;
+  padding: 14px 24px;
+  border-radius: 50px;
+  font-size:0.9rem;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  z-index: 1000;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  transition: transform 0.4s cubic-bezier(.2,.9,.3,1.3);
+}
+#toast.show{ transform: translateX(-50%) translateY(0); }
+#toast .dot{ width:9px; height:9px; border-radius:50%; background: var(--success); box-shadow:0 0 8px var(--success); }
+
+/* Footer */
+.footer{
+  text-align:center;
+  margin-top: 50px;
+  color: rgba(255,255,255,0.55);
+  font-size:0.8rem;
+}
+.footer span{ color: var(--gold); }
+
+/* Scrollbar styling */
+::-webkit-scrollbar{ width:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background: rgba(255,255,255,0.25); border-radius:10px; }
 </style>
 </head>
 
 <body>
 
-<!-- SECTION 1 -->
-<div class="section">
-    <h2>For My Love 💕</h2>
-    <h1 id="typewriter"></h1>
-    <h2>❤️ Ashmita ❤️</h2>
+<!-- Floating hearts / flowers / balloons container (populated by JS) -->
+<div id="floatLayer" aria-hidden="true"></div>
 
-    <img src="https://image2url.com/r2/default/images/1774728905403-03a3ccf9-a181-44b8-aacb-92cd24161fe1.jpeg">
+<!-- Confetti canvas overlay (drawn on by JS during celebration) -->
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
 
-    <button onclick="showMessage()">Click for Surprise 💌</button>
+<div class="container">
 
-    <div id="message">
-        You are my happiness, my peace, my everything 💖<br>
-        Please always smile 😊❤️
-    </div>
+  <!-- ============================= HERO ============================= -->
+  <header class="hero">
+    <div class="logo">✨ Wishify</div>
+    <p class="tagline">Craft a beautiful greeting card & send it straight to WhatsApp 💌</p>
+    <div class="emoji-row">🎉 🎂 💐 🎈 💖</div>
+  </header>
 
-    <button onclick="scrollToProposal()">Next 💍</button>
+  <!-- ============================= APP GRID ============================= -->
+  <main class="app-grid">
+
+    <!-- --------------------- FORM CARD --------------------- -->
+    <section class="glass-card" id="formCard">
+      <h2>📝 Create Your Wish</h2>
+
+      <form id="wishForm" novalidate>
+
+        <div class="field">
+          <label for="recipientName">Recipient Name</label>
+          <input type="text" id="recipientName" placeholder="e.g. Priya" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="whatsappNumber">WhatsApp Number (with Country Code)</label>
+          <input type="tel" id="whatsappNumber" placeholder="e.g. +919876543210" autocomplete="off">
+          <small class="hint">Include the country code, no spaces or dashes.</small>
+          <div class="error-text" id="numberError">Please enter a valid number with country code.</div>
+        </div>
+
+        <div class="field">
+          <label for="occasion">Occasion</label>
+          <select id="occasion">
+            <option value="">Select an occasion...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="messageSelect">Message</label>
+          <select id="messageSelect">
+            <option value="">Select an occasion first...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="customMessage">Custom Message</label>
+          <textarea id="customMessage" placeholder="Write or edit your message here..."></textarea>
+          <small class="hint">Auto-filled from your message choice — feel free to personalize it!</small>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="clearBtn">🗑️ Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- --------------------- PREVIEW CARD --------------------- -->
+    <section class="preview-wrap">
+      <div class="glass-card card-preview" id="cardPreview">
+        <div class="card-inner">
+          <div class="card-emoji" id="previewEmoji">🎁</div>
+          <div class="card-occasion-tag" id="previewOccasionTag">Your Occasion</div>
+          <div class="card-recipient" id="previewName">Dear Friend</div>
+          <div class="card-message" id="previewMessage">Your beautiful message will appear here as you fill in the form ✨</div>
+          <div class="card-signature">— Sent with Wishify 💫</div>
+        </div>
+      </div>
+
+      <div class="preview-actions">
+        <button class="btn btn-secondary" id="copyBtn">📋 Copy Message</button>
+        <button class="btn btn-primary" id="sendBtn">
+          <span class="spinner" id="sendSpinner"></span>
+          <span id="sendBtnLabel">🟢 Send on WhatsApp</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    Made with <span>♥</span> using Wishify — no data leaves your browser.
+  </footer>
 </div>
 
-<!-- SECTION 2 (PROPOSAL) -->
-<div class="section">
-
-    <div class="shayari">
-        Tere saath jeene ki khwahish hai 💖<br><br>
-        Har khushi tere naam karne ki chahat hai 💫<br><br>
-        Zindagi ke har mod par tera saath chahiye 🤝<br><br>
-        Tu hi meri duniya ❤️
-    </div>
-
-    <h2>💍 Will You Marry Me? 💍</h2>
-
-    <button class="yes" onclick="sayYes()">YES ❤️</button>
-    <button class="no" id="noBtn">NO 😜</button>
-
-    <div id="celebration">
-        <h2>🎉 You said YES!!! 💖</h2>
-        <p>I love you forever ❤️</p>
-    </div>
-
+<!-- Toast notification -->
+<div id="toast">
+  <span class="dot"></span>
+  <span id="toastText">Done!</span>
 </div>
-
-<audio id="music" src="https://www.bensound.com/bensound-music/bensound-love.mp3"></audio>
 
 <script>
-// TYPEWRITER
-const text = "❤️ I Love You Bbu ❤️";
-let i = 0;
-function typeWriter() {
-    if (i < text.length) {
-        document.getElementById("typewriter").innerHTML += text.charAt(i);
-        i++;
-        setTimeout(typeWriter, 100);
-    }
-}
-typeWriter();
+/* ==================================================================
+   WISHIFY — VANILLA JS ENGINE
+   All logic lives here: message bank, dropdown population, live
+   preview rendering, copy-to-clipboard, WhatsApp deep link, floating
+   decor animation, and confetti celebration.
+   ================================================================== */
 
-// MESSAGE
-function showMessage() {
-    document.getElementById("message").style.display = "block";
-}
+/* ---------------------------------------------------------------
+   1. MESSAGE BANK
+   Each occasion maps to an emoji (used in the card + floating decor)
+   and a list of ready-made messages. "{name}" is replaced live with
+   the recipient's name.
+   --------------------------------------------------------------- */
+const MESSAGE_BANK = {
+  "Birthday": { emoji:"🎂", messages:[
+    "Happy Birthday, {name}! 🎉 May today be sprinkled with sunshine, sweet cake, and every little thing that makes you smile.",
+    "Another beautiful year begins, {name}! Here's to more laughter, bigger dreams, and endless magic ahead. 🎂✨",
+    "{name}, you light up every room you walk into — today the world celebrates you! Happy Birthday! 🎈💫",
+    "Cheers to you, {name}! 🥂 Wishing you a year as bright, bold, and beautiful as your spirit.",
+    "Happy Birthday, {name}! May this year hand you exactly what your heart has been quietly hoping for. 🎁🌟"
+  ]},
+  "Anniversary": { emoji:"💍", messages:[
+    "Happy Anniversary, {name}! 💕 Here's to a love story that only gets more beautiful with every chapter.",
+    "{name}, every year with you writes a sweeter page in your love story. Happy Anniversary! 💍✨",
+    "May your love keep blooming like it did on day one, {name}. Happy Anniversary! 🌹🥂",
+    "Wishing you both a lifetime more of inside jokes, quiet Sundays, and everyday love. Happy Anniversary, {name}! 💖",
+    "{name}, some love stories are written in the stars — yours is one of them. Happy Anniversary! 🌌💕"
+  ]},
+  "Valentine's Day": { emoji:"❤️", messages:[
+    "Happy Valentine's Day, {name}! You turn ordinary days into love stories. Forever grateful for you. ❤️",
+    "{name}, my heart chose you and never looked back. Happy Valentine's Day, my love! 💘",
+    "Every love song makes more sense since I met you, {name}. Happy Valentine's Day! 🌹💕",
+    "{name}, you are my favorite hello and hardest goodbye. Happy Valentine's Day! 💖",
+    "Wishing my whole heart, {name}, the most love-filled Valentine's Day. You deserve it all. 💝"
+  ]},
+  "Rose Day": { emoji:"🌹", messages:[
+    "Happy Rose Day, {name}! Like this rose, may your day unfold soft, beautiful, and full of grace. 🌹",
+    "A rose for the person who makes my heart bloom, {name}. Happy Rose Day! 🌷💕",
+    "{name}, my love for you keeps blossoming, petal by petal, day by day. Happy Rose Day! 🌹✨",
+    "Sending you the softest, sweetest rose today, {name} — just like you. 🌹",
+    "Happy Rose Day, {name}! You're the prettiest thing in my garden of memories. 🌷💖"
+  ]},
+  "Propose Day": { emoji:"💍", messages:[
+    "{name}, will you let me love you a little louder every day? Happy Propose Day! 💍",
+    "Every great love story needs a beginning — {name}, let ours be the best one yet. Happy Propose Day! 💕",
+    "Happy Propose Day, {name}! My heart already said yes the moment I met you. 💖",
+    "{name}, I'm asking again, with my whole heart — be mine, always. Happy Propose Day! 💍✨",
+    "No fancy words needed, {name} — just you, me, and forever. Happy Propose Day! 💘"
+  ]},
+  "Chocolate Day": { emoji:"🍫", messages:[
+    "Happy Chocolate Day, {name}! Life is undeniably sweeter with you stirred into it. 🍫",
+    "Sending you a box full of sweetness today, {name} — almost as sweet as you. 🍫💕",
+    "{name}, you're the little indulgence that makes my whole day better. Happy Chocolate Day! 🍬",
+    "Happy Chocolate Day, {name}! May your day be rich, smooth, and delightfully sweet. 🍫✨",
+    "{name}, you melt my heart faster than chocolate on a summer day. Happy Chocolate Day! 🍫💖"
+  ]},
+  "Teddy Day": { emoji:"🧸", messages:[
+    "Happy Teddy Day, {name}! Just like a teddy bear, being close to you feels like home. 🧸",
+    "{name}, sending you the world's warmest virtual hug today. Happy Teddy Day! 🧸💕",
+    "You're as soft, sweet, and huggable as a teddy bear, {name}! Happy Teddy Day! 🧸",
+    "Happy Teddy Day, {name}! Wishing you all the comfort and cuddles today. 🧸✨",
+    "{name}, may today wrap you up in warmth like your favorite teddy. Happy Teddy Day! 🧸💖"
+  ]},
+  "Promise Day": { emoji:"🤞", messages:[
+    "Happy Promise Day, {name}! I promise to choose you, again and again, every single day. 🤞💕",
+    "{name}, today I promise you my patience, my laughter, and my whole heart. Happy Promise Day! 💫",
+    "A quiet promise from me to you, {name} — always. Happy Promise Day! 🤍",
+    "Happy Promise Day, {name}! Here's my promise: to love louder than my doubts, always. 💍",
+    "{name}, no matter what life brings, I promise to bring you home. Happy Promise Day! 🤞✨"
+  ]},
+  "Hug Day": { emoji:"🤗", messages:[
+    "Happy Hug Day, {name}! Sending you the tightest, warmest hug across the distance. 🤗",
+    "{name}, wish I could wrap you up in a real hug right now. Happy Hug Day! 🤗💕",
+    "A hug a day keeps the heaviness away — Happy Hug Day, {name}! 🤍",
+    "Happy Hug Day, {name}! You deserve every warm, comforting hug in the world. 🤗✨",
+    "{name}, this is me, sending you a hug so big it travels through the screen. 🤗💖"
+  ]},
+  "Kiss Day": { emoji:"💋", messages:[
+    "Happy Kiss Day, {name}! Sending the sweetest little kiss to brighten your whole day. 💋",
+    "{name}, you're the sweetest part of every one of my days. Happy Kiss Day! 💋💕",
+    "Happy Kiss Day, {name}! May our love keep blossoming, one sweet moment at a time. 💋",
+    "Sealed with love and a kiss, just for you, {name} — Happy Kiss Day! 💋✨",
+    "{name}, if I could, I'd kiss away every tired minute of your day. Happy Kiss Day! 💋💖"
+  ]},
+  "Friendship Day": { emoji:"🤝", messages:[
+    "Happy Friendship Day, {name}! Thank you for the laughter, the honesty, and the showing up. 🤝",
+    "{name}, friends like you turn ordinary days into unforgettable memories. Happy Friendship Day! 🌟",
+    "Here's to our beautifully chaotic, unbreakable bond, {name}! Happy Friendship Day! 🤗",
+    "Happy Friendship Day, {name}! Life's a little softer, funnier, and braver with you in it. 💛",
+    "{name}, thank you for being my constant through every season. Happy Friendship Day! 🤝✨"
+  ]},
+  "Boyfriend Day": { emoji:"💙", messages:[
+    "Happy Boyfriend Day, {name}! You make ordinary days feel like something worth celebrating. 💙",
+    "{name}, thank you for loving me so gently and so well. Happy Boyfriend Day! 💕",
+    "Happy Boyfriend Day, {name}! Every moment beside you feels like a quiet blessing. 💙✨",
+    "You make my whole world softer and brighter, {name}. Happy Boyfriend Day! 💙",
+    "{name}, you're the calm in my chaos and the best part of my day. Happy Boyfriend Day! 💙💖"
+  ]},
+  "Girlfriend Day": { emoji:"💗", messages:[
+    "Happy Girlfriend Day, {name}! You light up my life in the sweetest, quietest ways. 💗",
+    "{name}, thank you for being the softest, most incredible part of my story. Happy Girlfriend Day! 💕",
+    "Happy Girlfriend Day, {name}! You make everything better just by simply being you. 💖",
+    "You're my favorite person on the best and worst days, {name}. Happy Girlfriend Day! 💗✨",
+    "{name}, loving you feels like my easiest, most natural decision. Happy Girlfriend Day! 💗💖"
+  ]},
+  "Mother's Day": { emoji:"🌷", messages:[
+    "Happy Mother's Day, {name}! Thank you for a lifetime of quiet sacrifices and endless love. 🌷",
+    "{name}, you are the warm, steady heart of our whole family. Happy Mother's Day! 💐",
+    "Happy Mother's Day, {name}! Your love has always felt like home, no matter where I am. 🌸",
+    "To the woman whose love shaped everything good in me, {name} — Happy Mother's Day! 💕🌷",
+    "{name}, thank you for every late night and every soft 'I'm proud of you.' Happy Mother's Day! 🌷✨"
+  ]},
+  "Father's Day": { emoji:"👔", messages:[
+    "Happy Father's Day, {name}! Thank you for always being my quiet strength and steady guide. 👔",
+    "{name}, your lessons and love have shaped who I am today. Happy Father's Day! 💙",
+    "Happy Father's Day, {name}! You've always been my hero, in the loudest and quietest ways. 🌟",
+    "To the best dad in the world, {name} — thank you for everything, always. Happy Father's Day! 👔✨",
+    "{name}, thank you for teaching me to stand tall and stay kind. Happy Father's Day! 👔💙"
+  ]},
+  "Women's Day": { emoji:"👩", messages:[
+    "Happy Women's Day, {name}! Celebrating your strength, your grace, and your unstoppable brilliance. 💜",
+    "{name}, you inspire everyone lucky enough to know you. Happy Women's Day! 🌸",
+    "Happy Women's Day, {name}! Here's to your courage, your softness, and your endless achievements. 💪",
+    "To an extraordinary woman, {name} — the world is better with you in it. Happy Women's Day! 👏💜",
+    "{name}, may your fire never dim and your dreams never shrink. Happy Women's Day! 💜✨"
+  ]},
+  "Christmas": { emoji:"🎄", messages:[
+    "Merry Christmas, {name}! Wishing you cozy nights, warm lights, and all the festive joy. 🎄",
+    "{name}, may your Christmas be wrapped in love, laughter, and a little bit of magic. Merry Christmas! 🎅",
+    "Merry Christmas, {name}! Hope this season brings you everything your heart has wished for. 🎁",
+    "Sending you the warmest Christmas wishes, {name}, wrapped in twinkling lights and cheer. ❄️🎄",
+    "{name}, may this Christmas be as sweet and bright as you make everyone else's days. 🎄✨"
+  ]},
+  "New Year": { emoji:"🎆", messages:[
+    "Happy New Year, {name}! May this year hand you brand new chances and brighter horizons. 🎆",
+    "{name}, wishing you a year woven with happiness, health, and quiet victories. Happy New Year! 🥂",
+    "Cheers to fresh starts and bigger dreams, {name}! Happy New Year! 🎉",
+    "Happy New Year, {name}! May every month ahead surprise you with something good. ✨",
+    "{name}, here's to closing one beautiful chapter and opening an even better one. Happy New Year! 🎇"
+  ]},
+  "Diwali": { emoji:"🪔", messages:[
+    "Happy Diwali, {name}! May this festival of lights fill your home with joy and prosperity. 🪔",
+    "{name}, wishing you a Diwali as bright, warm, and beautiful as your smile. ✨",
+    "Happy Diwali, {name}! May every diya you light carry away a little darkness. 🎆",
+    "Wishing you and your loved ones a Diwali full of sweets, lights, and laughter, {name}! 🪔💛",
+    "{name}, may this Diwali bring new light to every corner of your life. Happy Diwali! 🪔✨"
+  ]},
+  "Eid": { emoji:"🌙", messages:[
+    "Eid Mubarak, {name}! May this blessed day bring you peace, joy, and endless blessings. 🌙",
+    "{name}, wishing you and your family a joyous Eid filled with warmth and love. Eid Mubarak! ✨",
+    "Eid Mubarak, {name}! May this day bring you closer to everything you've prayed for. 🌙💫",
+    "Wishing you a truly blessed and beautiful Eid, {name}! 🌙🕌",
+    "{name}, may your home be filled with laughter, sweets, and gratitude this Eid. Eid Mubarak! 🌙✨"
+  ]},
+  "Congratulations": { emoji:"🎊", messages:[
+    "Congratulations, {name}! 🎉 Every bit of this success was earned through your hard work and heart.",
+    "{name}, huge congratulations on an achievement that was so well-deserved! 🎊",
+    "Way to go, {name}! Your dedication finally got the spotlight it deserved. 🏆",
+    "Congratulations, {name}! Here's to this win and every big one still coming your way. 🎈",
+    "{name}, so proud watching you turn hard work into something this beautiful. Congratulations! 🥳"
+  ]},
+  "Thank You": { emoji:"🙏", messages:[
+    "Thank you so much, {name}! Your kindness quietly made a bigger difference than you know. 🙏",
+    "{name}, I don't say it enough, but I truly appreciate everything you do. Thank you! 💐",
+    "A heartfelt thank you, {name}, for showing up for me when it mattered most. 🙏✨",
+    "Thank you, {name}! Grateful doesn't even begin to cover how I feel having you around. 💕",
+    "{name}, thank you for your patience, your kindness, and your unwavering support. 🙏💫"
+  ]},
+  "Sorry": { emoji:"🌸", messages:[
+    "I'm truly sorry, {name}. You mean a lot to me, and I hope you can forgive me. 🌸",
+    "{name}, I'm sorry for my mistake — let's make things right between us. 💐",
+    "Sorry, {name}. I care about you deeply and never meant to cause you any hurt. 🙏",
+    "{name}, please accept this apology from the bottom of my heart. I'm truly sorry. 🌷",
+    "{name}, I know words aren't much, but I'm sorry — and I mean it with my whole heart. 🌸💕"
+  ]},
+  "Good Morning": { emoji:"☀️", messages:[
+    "Good Morning, {name}! Wishing you a day as warm and bright as the sunrise itself. ☀️",
+    "{name}, rise and shine! May today go easier and end happier than you expect. 🌞",
+    "Good Morning, {name}! May your coffee be strong and your day be even stronger. 🌻",
+    "A brand new day, a brand new chance — Good Morning, {name}! ☀️✨",
+    "{name}, sending you a little sunshine to start your morning right. Good Morning! ☀️💛"
+  ]},
+  "Good Night": { emoji:"🌙", messages:[
+    "Good Night, {name}! Sleep tight and let tonight's dreams be the sweetest ones yet. 🌙",
+    "{name}, wishing you a calm, peaceful night and the softest pillow. Good Night! ✨",
+    "Good Night, {name}! Whatever today held, may tomorrow hold something better. 🌜",
+    "Sending you cozy, quiet, star-filled thoughts, {name}. Good Night! 🌙💫",
+    "{name}, rest well — the world can wait until morning. Good Night! 🌙🤍"
+  ]},
+  "Miss You": { emoji:"🥺", messages:[
+    "I miss you more than I let on, {name}! Can't wait until we're finally together again. 🥺💕",
+    "{name}, things just feel a little quieter and less bright without you around. Miss you! 💭",
+    "Missing you a little more with every passing day, {name}. 🥺",
+    "{name}, sending you a big virtual hug — this distance is no fun at all. Miss you! 🤍",
+    "Some days the missing is louder than others, {name} — today is one of them. 🥺💫"
+  ]},
+  "Love": { emoji:"💖", messages:[
+    "{name}, you are my favorite person and my softest place to land. I love you endlessly! 💖",
+    "Every ordinary day with you, {name}, quietly turns into my favorite memory. I love you! 💕",
+    "{name}, my heart has always known — it's you, it's only ever been you. Love you so much! ❤️",
+    "You are my calm, my joy, and my home, {name}. I love you more than words can say! 💖",
+    "{name}, loving you is the easiest, warmest thing I've ever done. I love you. 💗"
+  ]},
+  "Custom": { emoji:"✨", messages:[] }
+};
 
-// SCROLL
-function scrollToProposal() {
-    window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
-}
+/* ---------------------------------------------------------------
+   2. DOM REFERENCES
+   --------------------------------------------------------------- */
+const occasionSelect   = document.getElementById('occasion');
+const messageSelect    = document.getElementById('messageSelect');
+const customMessage    = document.getElementById('customMessage');
+const recipientInput   = document.getElementById('recipientName');
+const numberInput      = document.getElementById('whatsappNumber');
+const numberField      = numberInput.closest('.field');
 
-// FLOAT HEARTS
-setInterval(() => {
-    let heart = document.createElement("div");
-    heart.classList.add("heartFloat");
-    heart.innerHTML = "💖";
-    heart.style.left = Math.random() * 100 + "vw";
-    document.body.appendChild(heart);
-    setTimeout(() => heart.remove(), 6000);
-}, 300);
+const previewEmoji     = document.getElementById('previewEmoji');
+const previewTag       = document.getElementById('previewOccasionTag');
+const previewName      = document.getElementById('previewName');
+const previewMessage   = document.getElementById('previewMessage');
+const cardPreview      = document.getElementById('cardPreview');
 
-// STARS
-for (let i = 0; i < 100; i++) {
-    let star = document.createElement("div");
-    star.classList.add("star");
-    star.style.top = Math.random() * 100 + "vh";
-    star.style.left = Math.random() * 100 + "vw";
-    document.body.appendChild(star);
-}
+const copyBtn          = document.getElementById('copyBtn');
+const sendBtn          = document.getElementById('sendBtn');
+const sendSpinner      = document.getElementById('sendSpinner');
+const sendBtnLabel     = document.getElementById('sendBtnLabel');
+const clearBtn         = document.getElementById('clearBtn');
 
-// YES
-function sayYes() {
-    document.getElementById("celebration").style.display = "block";
-    document.getElementById("music").play();
+const toast            = document.getElementById('toast');
+const toastText        = document.getElementById('toastText');
 
-    for (let i = 0; i < 40; i++) {
-        let fw = document.createElement("div");
-        fw.classList.add("firework");
-
-        fw.style.left = "50%";
-        fw.style.top = "50%";
-
-        fw.style.setProperty('--x', (Math.random()*400-200)+"px");
-        fw.style.setProperty('--y', (Math.random()*400-200)+"px");
-
-        document.body.appendChild(fw);
-        setTimeout(() => fw.remove(), 1000);
-    }
-}
-
-// NO RUN
-const noBtn = document.getElementById("noBtn");
-noBtn.addEventListener("mouseover", () => {
-    noBtn.style.left = Math.random() * 80 + "vw";
-    noBtn.style.top = Math.random() * 80 + "vh";
+/* ---------------------------------------------------------------
+   3. POPULATE OCCASION DROPDOWN
+   --------------------------------------------------------------- */
+Object.keys(MESSAGE_BANK).forEach(occ => {
+  const opt = document.createElement('option');
+  opt.value = occ;
+  opt.textContent = `${MESSAGE_BANK[occ].emoji}  ${occ}`;
+  occasionSelect.appendChild(opt);
 });
-</script>
 
+/* ---------------------------------------------------------------
+   4. WHEN OCCASION CHANGES -> populate message dropdown
+   --------------------------------------------------------------- */
+occasionSelect.addEventListener('change', () => {
+  const occ = occasionSelect.value;
+  messageSelect.innerHTML = '';
+
+  if(!occ){
+    messageSelect.innerHTML = '<option value="">Select an occasion first...</option>';
+    updatePreview();
+    return;
+  }
+
+  const bank = MESSAGE_BANK[occ];
+
+  if(occ === "Custom" || bank.messages.length === 0){
+    messageSelect.innerHTML = '<option value="">Write your own message below ⬇️</option>';
+    customMessage.value = '';
+    customMessage.focus();
+  } else {
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = 'Choose a message...';
+    messageSelect.appendChild(defaultOpt);
+
+    bank.messages.forEach((msg, idx) => {
+      const opt = document.createElement('option');
+      opt.value = msg;
+      opt.textContent = msg.replace('{name}', recipientInput.value.trim() || 'them').slice(0, 60) + '...';
+      messageSelect.appendChild(opt);
+    });
+
+    // Auto-select the first predefined message for convenience
+    messageSelect.selectedIndex = 1;
+    customMessage.value = bank.messages[0].replace(/{name}/g, recipientInput.value.trim() || 'Friend');
+  }
+
+  // Spawn a burst of themed floating emoji when an occasion is picked
+  spawnFloatBurst(bank.emoji, 6);
+  updatePreview();
+});
+
+/* ---------------------------------------------------------------
+   5. WHEN A PREDEFINED MESSAGE IS PICKED -> load into textarea
+   --------------------------------------------------------------- */
+messageSelect.addEventListener('change', () => {
+  if(messageSelect.value){
+    customMessage.value = messageSelect.value.replace(/{name}/g, recipientInput.value.trim() || 'Friend');
+  }
+  updatePreview();
+});
+
+/* ---------------------------------------------------------------
+   6. LIVE PREVIEW — updates on every relevant input
+   --------------------------------------------------------------- */
+function updatePreview(){
+  const name = recipientInput.value.trim() || 'Dear Friend';
+  const occ  = occasionSelect.value;
+  const bank = occ ? MESSAGE_BANK[occ] : null;
+  const msg  = customMessage.value.trim();
+
+  previewEmoji.textContent   = bank ? bank.emoji : '🎁';
+  previewTag.textContent     = occ || 'Your Occasion';
+  previewName.textContent    = name;
+  previewMessage.textContent = msg || 'Your beautiful message will appear here as you fill in the form ✨';
+
+  // Small pulse animation to signal a live update
+  cardPreview.classList.remove('pulse-update');
+  void cardPreview.offsetWidth; // force reflow to restart animation
+  cardPreview.classList.add('pulse-update');
+}
+
+[recipientInput, customMessage].forEach(el => {
+  el.addEventListener('input', updatePreview);
+});
+
+/* ---------------------------------------------------------------
+   7. VALIDATION HELPERS
+   --------------------------------------------------------------- */
+function isValidWhatsAppNumber(num){
+  // Expect a + followed by 8-15 digits (E.164-ish, forgiving)
+  return /^\+?[0-9]{8,15}$/.test(num.replace(/[\s-]/g, ''));
+}
+
+function validateForm(){
+  let valid = true;
+
+  const num = numberInput.value.trim();
+  if(!isValidWhatsAppNumber(num)){
+    numberField.classList.add('error');
+    valid = false;
+  } else {
+    numberField.classList.remove('error');
+  }
+
+  if(!customMessage.value.trim()){
+    showToast('✏️ Please add a message before sending.');
+    valid = false;
+  }
+
+  return valid;
+}
+
+/* ---------------------------------------------------------------
+   8. COPY MESSAGE BUTTON
+   --------------------------------------------------------------- */
+copyBtn.addEventListener('click', async () => {
+  const text = customMessage.value.trim();
+  if(!text){
+    showToast('⚠️ Nothing to copy yet — write a message first!');
+    return;
+  }
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast('✅ Message copied to clipboard!');
+  }catch(err){
+    // Fallback for older browsers
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    showToast('✅ Message copied to clipboard!');
+  }
+});
+
+/* ---------------------------------------------------------------
+   9. SEND ON WHATSAPP BUTTON
+   --------------------------------------------------------------- */
+sendBtn.addEventListener('click', () => {
+  if(!validateForm()) return;
+
+  const name = recipientInput.value.trim() || 'there';
+  const rawNumber = numberInput.value.trim().replace(/[\s+-]/g, '');
+  const message = customMessage.value.trim();
+
+  // Show a short loading state for a nice "sending" feel
+  sendBtn.disabled = true;
+  sendSpinner.classList.add('show');
+  sendBtnLabel.textContent = 'Preparing your wish...';
+
+  setTimeout(() => {
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappURL = `https://wa.me/${rawNumber}?text=${encodedMessage}`;
+
+    window.open(whatsappURL, '_blank');
+
+    sendBtn.disabled = false;
+    sendSpinner.classList.remove('show');
+    sendBtnLabel.textContent = '🟢 Send on WhatsApp';
+
+    showToast(`🎉 Wish for ${name} is ready on WhatsApp!`);
+    celebrateConfetti();
+  }, 900);
+});
+
+/* ---------------------------------------------------------------
+   10. CLEAR BUTTON
+   --------------------------------------------------------------- */
+clearBtn.addEventListener('click', () => {
+  document.getElementById('wishForm').reset();
+  messageSelect.innerHTML = '<option value="">Select an occasion first...</option>';
+  numberField.classList.remove('error');
+  updatePreview();
+  showToast('🗑️ Form cleared.');
+});
+
+/* ---------------------------------------------------------------
+   11. TOAST NOTIFICATION
+   --------------------------------------------------------------- */
+let toastTimer = null;
+function showToast(text){
+  toastText.textContent = text;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+/* ---------------------------------------------------------------
+   12. FLOATING DECOR (hearts, flowers, balloons) — ambient + bursts
+   --------------------------------------------------------------- */
+const floatLayer = document.getElementById('floatLayer');
+const AMBIENT_ICONS = ['💖','🌸','🎈','🌷','✨','💐','🎉','💕'];
+
+function spawnFloatItem(icon){
+  const el = document.createElement('div');
+  el.className = 'float-item';
+  el.textContent = icon;
+  const left = Math.random() * 100;
+  const duration = 8 + Math.random() * 7; // 8s - 15s
+  const size = 20 + Math.random() * 22;
+  const drift = (Math.random() * 120 - 60) + 'px';
+
+  el.style.left = left + 'vw';
+  el.style.fontSize = size + 'px';
+  el.style.setProperty('--drift', drift);
+  el.style.animationDuration = duration + 's';
+
+  floatLayer.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+function spawnFloatBurst(icon, count){
+  for(let i=0; i<count; i++){
+    setTimeout(() => spawnFloatItem(icon || AMBIENT_ICONS[Math.floor(Math.random()*AMBIENT_ICONS.length)]), i * 120);
+  }
+}
+
+// Ambient background float — a gentle icon every couple seconds
+setInterval(() => {
+  spawnFloatItem(AMBIENT_ICONS[Math.floor(Math.random() * AMBIENT_ICONS.length)]);
+}, 1800);
+
+// Seed a few on load so the page doesn't feel empty
+spawnFloatBurst(null, 5);
+
+/* ---------------------------------------------------------------
+   13. CONFETTI CELEBRATION (canvas based)
+   --------------------------------------------------------------- */
+const canvas = document.getElementById('confettiCanvas');
+const ctx = canvas.getContext('2d');
+let confettiPieces = [];
+let confettiRAF = null;
+
+function resizeCanvas(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function createConfettiPiece(){
+  const colors = ['#ff5da2', '#ffd86f', '#ffb347', '#4a00e0', '#6bffb0', '#ffffff'];
+  return {
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 100,
+    size: 6 + Math.random() * 6,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    speedY: 2 + Math.random() * 3,
+    speedX: (Math.random() - 0.5) * 3,
+    rotation: Math.random() * 360,
+    rotationSpeed: (Math.random() - 0.5) * 10,
+    shape: Math.random() > 0.5 ? 'rect' : 'circle'
+  };
+}
+
+function celebrateConfetti(){
+  confettiPieces = [];
+  for(let i=0; i<140; i++){
+    confettiPieces.push(createConfettiPiece());
+  }
+  if(!confettiRAF) animateConfetti();
+
+  // Stop spawning new frames after ~3.5s once pieces fall off-screen
+  setTimeout(() => { confettiPieces = []; }, 3500);
+}
+
+function animateConfetti(){
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  confettiPieces.forEach(p => {
+    p.y += p.speedY;
+    p.x += p.speedX;
+    p.rotation += p.rotationSpeed;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate((p.rotation * Math.PI) / 180);
+    ctx.fillStyle = p.color;
+    if(p.shape === 'rect'){
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.size/2, 0, Math.PI*2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+
+  // Remove pieces that have fallen below the viewport
+  confettiPieces = confettiPieces.filter(p => p.y < canvas.height + 40);
+
+  confettiRAF = requestAnimationFrame(animateConfetti);
+
+  if(confettiPieces.length === 0){
+    cancelAnimationFrame(confettiRAF);
+    confettiRAF = null;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+/* ---------------------------------------------------------------
+   14. INITIAL RENDER
+   --------------------------------------------------------------- */
+updatePreview();
+</script>
 </body>
 </html>
